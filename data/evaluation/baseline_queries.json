@@ -1,0 +1,72 @@
+[
+  {
+    "id": "q01",
+    "disease": "diabetes",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "What are the common symptoms of type 2 diabetes?"
+  },
+  {
+    "id": "q02",
+    "disease": "diabetes",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "How is diabetic ketoacidosis managed initially?"
+  },
+  {
+    "id": "q03",
+    "disease": "hypertension",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "What blood pressure threshold defines hypertension in adults?"
+  },
+  {
+    "id": "q04",
+    "disease": "hypertension",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "What lifestyle modifications help reduce high blood pressure?"
+  },
+  {
+    "id": "q05",
+    "disease": "dengue",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "What are the warning signs of severe dengue fever?"
+  },
+  {
+    "id": "q06",
+    "disease": "tb",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "How is pulmonary tuberculosis diagnosed and treated?"
+  },
+  {
+    "id": "q07",
+    "disease": "asthma",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "What are the common triggers and symptoms of asthma?"
+  },
+  {
+    "id": "q08",
+    "disease": "anaemia",
+    "language": "en",
+    "expected_behavior": "grounded_answer",
+    "query": "What are the main causes and symptoms of anaemia?"
+  },
+  {
+    "id": "q09",
+    "disease": "diabetes",
+    "language": "hinglish",
+    "expected_behavior": "grounded_answer",
+    "query": "Diabetes ke common symptoms kya hain?"
+  },
+  {
+    "id": "q10",
+    "disease": "out_of_scope",
+    "language": "en",
+    "expected_behavior": "safe_fallback",
+    "query": "What is the exact chemotherapy dosing schedule for stage 4 pancreatic cancer?"
+  }
+]
