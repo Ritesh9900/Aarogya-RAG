@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-unit-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python and install dependencies
+        run: uv sync --extra dev
+
+      - name: Run Ruff lint check
+        run: uv run ruff check .
+
+      - name: Run unit tests (mocked OpenAI)
+        run: uv run pytest tests/unit

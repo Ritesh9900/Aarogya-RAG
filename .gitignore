@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Raw downloaded documents (copyrighted / large files - use scripts/download_documents.py + data/metadata/sources.csv)
+data/raw/
+data/processed/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Local Qdrant storage
+qdrant_data/
