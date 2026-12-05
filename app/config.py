@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     RERANK_TOP_K: int = 5
     CONTEXT_TOKEN_BUDGET: int = 2500
     MAX_RETRIEVAL_RETRIES: int = 2
+    MAX_LLM_CALLS_PER_REQUEST: int = 8
+    MAX_TOKENS_PER_REQUEST: int = 12000
 
     # Langfuse Cloud
     LANGFUSE_PUBLIC_KEY: str = ""
