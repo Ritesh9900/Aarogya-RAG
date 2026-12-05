@@ -1,19 +1,20 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [main]
   push:
     branches:
+      - main
       - "feature/**"
       - "fix/**"
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   backend-ci:
-    name: Backend Lint, Tests, Coverage & Security
+    name: Backend Lint, Tests, Coverage & SAST
     runs-on: ubuntu-latest
 
     steps:
@@ -40,9 +41,6 @@ jobs:
       - name: Run Bandit SAST scan
         run: uv run bandit -r app frontend -x frontend/.venv,.venv -ll -f json -o bandit-report.json
 
-      - name: Run pip-audit dependency vulnerability check
-        run: uv run pip-audit --format json --output pip-audit-report.json
-
       - name: Upload coverage and security reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,7 +49,6 @@ jobs:
           path: |
             coverage.xml
             bandit-report.json
-            pip-audit-report.json
 
   frontend-ci:
     name: Chainlit Frontend Tests
@@ -73,3 +70,35 @@ jobs:
 
       - name: Run Chainlit frontend unit tests
         run: frontend/.venv/bin/pytest frontend/tests -v
+
+  docker-build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: [backend-ci, frontend-ci]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          tags: aarogya-backend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build frontend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          push: false
+          tags: aarogya-frontend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

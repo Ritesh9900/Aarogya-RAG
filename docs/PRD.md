@@ -21,4 +21,4 @@ Patients and caregivers in India frequently search for general health informatio
    - Local prompt-injection / jailbreak screening.
    - Local deterministic emergency red-flag screening before any LLM call.
    - Output verification & safe fallback when evidence is insufficient.
-5. **Observability, Containerization & CI/CD**: Langfuse Cloud trace metadata (raw I/O capture off by default), 3-container Docker Compose (`aarogya-frontend`, `aarogya-backend`, `aarogya-qdrant`), and GitHub Actions CI/CD with RAGAS quality gates and automated rollback.
+5. **Observability, Containerization & CI**: Langfuse Cloud trace metadata (raw I/O capture off by default), 3-container Docker Compose (`aarogya-frontend`, `aarogya-backend`, `aarogya-qdrant`), and GitHub Actions CI with automated tests and Docker image build verification.

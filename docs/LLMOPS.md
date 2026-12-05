@@ -11,5 +11,5 @@
 - `LANGFUSE_CAPTURE_RAW_IO` defaults to `False` so raw user queries or unmasked text are **not** exported to Langfuse Cloud.
 - All PII masking via Presidio executes **prior** to any trace or LLM call.
 
-## 3. Operational Monitoring & CI/CD Integration
-See [langfuse_observability.md](langfuse_observability.md) and [CICD_PIPELINE.md](CICD_PIPELINE.md) for trace setup and release quality gates.
+## 3. Operational Monitoring
+See [langfuse_observability.md](langfuse_observability.md) and [EVALUATION.md](EVALUATION.md) for trace setup and evaluation quality gates.

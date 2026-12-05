@@ -9,7 +9,7 @@
 | **Guardrails (`app/guardrails/`)** | Local PII masking, prompt-injection blocking, emergency red-flag routing, citation check | Prevents PII leaks to OpenAI/Langfuse and catches medical red flags without LLM latency | Presidio `BlankSpacyNlpEngine` + regex rules + `EmergencyScreener` + `OutputValidator` | 500 MB spaCy transformer NER (heavy RAM) vs lightweight `BlankSpacyNlpEngine` | Safe fallback (`EDUCATIONAL_DISCLAIMER`); `test_guardrails.py` |
 | **LangGraph (`app/workflows/`)** | Stateful orchestration with bounded corrective retrieval (`MAX_RETRIEVAL_RETRIES=2`) | Single-shot RAG fails on ambiguous/code-mixed queries | `StateGraph(GraphState)` with `WorkflowDependencies` DI and conditional routing | Linear LCEL chain (no corrective loop) vs cyclic `StateGraph` | `MAX_LLM_CALLS_PER_REQUEST=8`, `MAX_TOKENS_PER_REQUEST=12000`; `test_langgraph_workflow.py` |
 | **FastAPI + Chainlit** | REST API (`POST /api/v1/query`, `/health`, `/ready`) + Chainlit UI (`:8500`) | Separates UI from backend inference and enforces schemas/concurrency | `anyio.to_thread.run_sync` + `asyncio.Semaphore(10)` + HTTPX client | Monolith Chainlit calling graph directly (harder to test/scale) vs decoupled REST | `RequestContextMiddleware` (`16384` byte cap), `test_api.py`, `test_frontend_to_backend_e2e.py` |
-| **LLMOps, Docker & CI/CD** | Langfuse Cloud tracing, 3-container Compose, GitHub Actions + Trivy + rollback | Reproducible deployment and automated AI regression gates | `LangfuseTracer` (`CAPTURE_RAW_IO=False`), GHCR images, `deploy.sh`/`rollback.sh` | Manual deploy (error-prone) vs CI/CD with `quality_gates.py` + `.last_good_images` | Preserves `./qdrant_data` on rollback; smoke test verification |
+| **LLMOps & Docker** | Langfuse Cloud tracing, 3-container Compose, Docker image builds | Reproducible local containerization & trace observability | `LangfuseTracer` (`CAPTURE_RAW_IO=False`), `Dockerfile` + `frontend/Dockerfile` | Manual host setup vs containerized stack | Preserves `./qdrant_data` volume; CI builds both images |
 
 ---
 
@@ -33,11 +33,11 @@
 6. **How do you prevent PII from reaching OpenAI or Langfuse?**
    `input_guard` runs Presidio (`PIIAnonymizer`) first, `LANGFUSE_CAPTURE_RAW_IO` defaults to `False`, and `OutputValidator` checks the generated answer for PII before returning.
 
-### Docker & CI/CD
-7. **Why separate `frontend/.venv` from the root `.venv`?**
+### Docker & Containerization
+7. **Why separate `frontend/.venv` and `frontend/Dockerfile` from the backend `Dockerfile`?**
    `chainlit==2.12.0` pulls `traceloop-sdk` requiring `opentelemetry-sdk<1.39`, whereas `langfuse==5.3.0` in the backend uses `opentelemetry-sdk==1.46.1`. Separate Dockerfiles and venvs cleanly isolate conflicting OpenTelemetry trees.
-8. **How does `deploy.sh` / `rollback.sh` protect Qdrant data?**
-   It records `PREV_BACKEND` and `PREV_FRONTEND` image tags in `deployment/.last_good_images`, runs `deployment/smoke_test.py`, and rolls back only application containers without removing `./qdrant_data`.
+8. **How does `docker-compose.yml` preserve Qdrant data across container rebuilds?**
+   `aarogya-qdrant` mounts `./qdrant_data:/qdrant/storage` so rebuilding `aarogya-backend` or `aarogya-frontend` images never deletes indexed vectors.
 
 ---
 
@@ -45,4 +45,4 @@
 - Built **Aarogya-RAG**, a safety-aware cross-lingual (English, Hindi, Hinglish) healthcare information prototype grounded in **23** curated WHO, ICMR, and MoHFW publications (**833** indexed chunks in Qdrant).
 - Implemented **Hybrid + Agentic RAG** combining OpenAI `text-embedding-3-small` dense vectors, FastEmbed `Qdrant/bm25` sparse vectors, Reciprocal Rank Fusion, OpenAI reranking, and a bounded LangGraph corrective retrieval loop (`MAX_RETRIEVAL_RETRIES=2`), improving smoke-eval **Answer Relevance** from **0.6005** (Basic RAG) to **0.8708** and **Faithfulness** from **0.9327** to **1.0**.
 - Engineered local **Responsible AI guardrails** using Microsoft Presidio (`BlankSpacyNlpEngine`), deterministic emergency red-flag screening (**1.0** emergency recall in smoke eval), prompt-injection guards, and citation verification.
-- Delivered a **3-container Docker Compose** stack (Chainlit `:8500`, FastAPI `:8000`, Qdrant `:6333`) with Langfuse Cloud tracing, **65** automated `pytest` tests (**93%** coverage), Ruff/Bandit/Trivy security gates, and GitHub Actions CI/CD with automated rollback.
+- Delivered a **3-container Docker Compose** stack (Chainlit `:8500`, FastAPI `:8000`, Qdrant `:6333`) with Langfuse Cloud tracing, **65** automated `pytest` tests (**93%** coverage), Ruff/Bandit checks, and GitHub Actions CI + Docker image build verification.

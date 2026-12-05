@@ -39,5 +39,5 @@ flowchart TB
 | **Guardrails** | Presidio `BlankSpacyNlpEngine`, regex prompt guard, deterministic emergency rules | Zero LLM cost for PII/emergency screening; `100%` emergency recall in smoke eval | Rule-based emergency patterns may miss novel phrasings outside configured rules |
 | **Retrieval** | `HybridRetriever` (OpenAI dense + FastEmbed BM25 + RRF) + `OpenAIReranker` | Exact lexical + semantic matching with Qdrant payload filters | `OpenAIReranker` adds an LLM call per retrieval pass |
 | **Observability** | `LangfuseTracer` (`LANGFUSE_CAPTURE_RAW_IO=False`) | Node-level spans, token/cost metadata without leaking raw PII | Requires `LANGFUSE_ENABLED=True` and keys in `.env` for cloud traces |
-| **Security & Deps** | Ruff, Bandit (`0` medium/high issues), Trivy, `pip-audit` | Non-root Docker containers; no secrets in images | `pip-audit` flags `diskcache 5.6.3` (`PYSEC-2026-2447`, no upstream fix yet) |
+| **Security & Deps** | Ruff, Bandit (`0` medium/high issues), `pip-audit` | Non-root Docker containers; no secrets in images | `pip-audit` flags `diskcache 5.6.3` (`PYSEC-2026-2447`, no upstream fix yet) |
 | **Evaluation** | `evaluation/rag_evaluation.py` + `quality_gates.py` | Automated CI quality gates; smoke benchmark executed | Full golden-dataset evaluation must be triggered manually via `full_evaluation.yml` |

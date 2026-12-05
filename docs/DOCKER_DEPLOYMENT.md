@@ -1,4 +1,4 @@
-# Aarogya-RAG Docker Deployment Guide
+# Aarogya-RAG Docker Containerization Guide
 
 ## 1. 3-Container Architecture
 | Service | Container Name | Purpose | Port |
@@ -19,18 +19,16 @@ OpenAI and Langfuse remain external cloud APIs. Only `aarogya-backend` receives 
 # Validate compose configuration
 docker compose config --quiet
 
-# Build and start all 3 containers (dev ports bound to 127.0.0.1)
+# Build and start all 3 containers (ports bound to 127.0.0.1)
 docker compose up -d --build --wait
-
-# Production mode (exposes only Chainlit on 127.0.0.1:8500)
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
 
 # Check container health & resource usage (8 GB RAM laptop)
 docker compose ps
 docker stats --no-stream
 
-# Smoke test Qdrant, Backend, Frontend (+ optional synthetic query)
-uv run python deployment/smoke_test.py --with-query
+# Verify backend readiness & Chainlit UI
+curl http://127.0.0.1:8000/health/ready
+curl -I http://127.0.0.1:8500
 
 # Stop containers (preserves ./qdrant_data)
 docker compose down

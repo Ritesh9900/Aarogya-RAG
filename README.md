@@ -16,7 +16,7 @@ Patients and caregivers in India frequently search for health information across
   - Local **Microsoft Presidio** PII masking (`BlankSpacyNlpEngine`) before any text is sent to OpenAI or Langfuse.
   - Local deterministic **Emergency Red-Flag Screening** (cardiac/stroke, respiratory distress, severe dengue, DKA/hypoglycemia, hemoptysis, self-harm) before any LLM call.
   - Prompt-injection guardrails, citation verification (`OutputValidator`), and safe educational fallback when evidence is insufficient.
-- **LLMOps & CI/CD**: Langfuse Cloud tracing (`LANGFUSE_CAPTURE_RAW_IO=False`), RAGAS evaluation gates, Ruff + Bandit + Trivy + `pip-audit` checks, and GitHub Actions CI/CD with automated rollback.
+- **LLMOps & CI**: Langfuse Cloud tracing (`LANGFUSE_CAPTURE_RAW_IO=False`), RAGAS evaluation gates, Ruff + Bandit checks, and GitHub Actions CI + Docker image build verification.
 
 ---
 
@@ -57,7 +57,7 @@ flowchart TB
 | **Parsing & Chunking** | PyMuPDF, BeautifulSoup, LangChain Text Splitters (`cl100k_base`) |
 | **Privacy & Guardrails** | Microsoft Presidio (`BlankSpacyNlpEngine`), deterministic safety rules |
 | **Evaluation & Observability** | `pytest` (`pytest-cov`), RAGAS, Langfuse Cloud |
-| **Quality, Security & Delivery** | Ruff, Bandit, `pip-audit`, Trivy, Docker Compose, GitHub Actions, GHCR |
+| **Quality, Security & Containers** | Ruff, Bandit, `pip-audit`, Docker, Docker Compose, GitHub Actions |
 
 ---
 
@@ -118,7 +118,7 @@ docker compose up -d --build
 - [Advanced RAG](docs/ADVANCED_RAG.md) | [Multilingual Processing](docs/MULTILINGUAL_PROCESSING.md) | [Responsible AI](docs/RESPONSIBLE_AI.md)
 - [OpenAI Integration](docs/OPENAI_INTEGRATION.md) | [FastAPI Backend](docs/FASTAPI_BACKEND.md) | [Frontend Architecture](docs/FRONTEND_ARCHITECTURE.md)
 - [Evaluation](docs/EVALUATION.md) | [LLMOps](docs/LLMOPS.md) | [Cost Analysis](docs/COST_ANALYSIS.md)
-- [Security](docs/SECURITY.md) | [Limitations](docs/LIMITATIONS.md) | [Docker Deployment](docs/DOCKER_DEPLOYMENT.md) | [CI/CD Pipeline](docs/CICD_PIPELINE.md)
+- [Security](docs/SECURITY.md) | [Limitations](docs/LIMITATIONS.md) | [Docker Containerization](docs/DOCKER_DEPLOYMENT.md)
 - [Interview Preparation & Verified Resume Guide](docs/INTERVIEW_PREPARATION.md)
 
 ---

@@ -16,7 +16,7 @@ services:
       retries: 5
 
   backend:
-    image: ${BACKEND_IMAGE:-aarogya-backend:latest}
+    image: aarogya-backend:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -48,7 +48,7 @@ services:
       retries: 5
 
   frontend:
-    image: ${FRONTEND_IMAGE:-aarogya-frontend:latest}
+    image: aarogya-frontend:latest
     build:
       context: .
       dockerfile: frontend/Dockerfile
