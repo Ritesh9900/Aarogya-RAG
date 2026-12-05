@@ -1,4 +1,4 @@
-"""Fail-safe, privacy-aware Langfuse Cloud observability for Aarogya-RAG."""
+"""Fail-safe, privacy-aware Langfuse Cloud observability for Aarogya-RAG (Langfuse v5 SDK)."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from evaluation.custom_evaluators import estimate_cost_usd
 
 logger = logging.getLogger("aarogya.observability")
 
-_active_trace_var: contextvars.ContextVar[Any | None] = contextvars.ContextVar(
-    "aarogya_active_langfuse_trace",
+_active_root_var: contextvars.ContextVar[Any | None] = contextvars.ContextVar(
+    "aarogya_active_langfuse_root",
     default=None,
 )
 
@@ -68,24 +68,21 @@ class LangfuseTracer:
             and self.settings.LANGFUSE_SECRET_KEY.strip()
         )
 
-    @property
-    def is_active(self) -> bool:
-        return self._client is not None and (self.settings.LANGFUSE_ENABLED or self._client is not None)
-
     @contextmanager
     def trace_workflow(self, *, request_id: str, name: str = "aarogya_rag_workflow"):
-        """Context manager creating a per-request Langfuse trace without leaking PII."""
+        """Context manager creating a per-request Langfuse span/trace without leaking PII."""
         if self._client is None or not self.settings.LANGFUSE_ENABLED:
             yield None
             return
 
-        trace = None
+        root_cm = None
+        root_obs = None
         token = None
         start = time.perf_counter()
         try:
-            trace = self._client.trace(
-                id=request_id,
+            root_cm = self._client.start_as_current_observation(
                 name=name,
+                as_type="span",
                 metadata={
                     "request_id": request_id,
                     "model": self.settings.OPENAI_MODEL,
@@ -94,24 +91,34 @@ class LangfuseTracer:
                     "capture_raw_io": self.settings.LANGFUSE_CAPTURE_RAW_IO,
                 },
             )
-            token = _active_trace_var.set(trace)
+            root_obs = root_cm.__enter__()
+            token = _active_root_var.set(root_obs)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Langfuse trace start failed: %s", exc)
-            trace = None
+            root_cm = None
+            root_obs = None
 
         try:
-            yield trace
+            yield root_obs
         finally:
             total_ms = round((time.perf_counter() - start) * 1000, 2)
             if token is not None:
-                _active_trace_var.reset(token)
-            if trace is not None:
+                _active_root_var.reset(token)
+            if root_obs is not None:
                 try:
-                    trace.update(metadata={"total_latency_ms": total_ms})
-                    if hasattr(self._client, "flush"):
-                        self._client.flush()
+                    root_obs.update(metadata={"total_latency_ms": total_ms, "request_id": request_id})
                 except Exception as exc:  # noqa: BLE001
-                    logger.warning("Langfuse trace finalize failed: %s", exc)
+                    logger.warning("Langfuse root update failed: %s", exc)
+            if root_cm is not None:
+                try:
+                    root_cm.__exit__(None, None, None)
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("Langfuse root exit failed: %s", exc)
+            try:
+                if hasattr(self._client, "flush"):
+                    self._client.flush()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Langfuse flush failed: %s", exc)
 
     def instrument_node(self, node_name: str, fn: Callable[[dict], dict]) -> Callable[[dict], dict]:
         """Wrap a LangGraph node to record execution latency and sanitized metadata."""
@@ -121,8 +128,8 @@ class LangfuseTracer:
             result = fn(state)
             latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
-            trace = _active_trace_var.get()
-            if trace is not None:
+            root_obs = _active_root_var.get()
+            if root_obs is not None and self._client is not None:
                 try:
                     raw_meta = {
                         "node": node_name,
@@ -145,7 +152,12 @@ class LangfuseTracer:
                         raw_meta,
                         capture_raw_io=self.settings.LANGFUSE_CAPTURE_RAW_IO,
                     )
-                    trace.span(name=node_name, metadata=sanitized_meta)
+                    child = self._client.start_observation(
+                        name=node_name,
+                        as_type="span",
+                        metadata=sanitized_meta,
+                    )
+                    child.end()
                 except Exception as exc:  # noqa: BLE001
                     logger.warning("Langfuse span recording failed for %s: %s", node_name, exc)
 
@@ -158,7 +170,7 @@ class LangfuseTracer:
         if self._client is None or not self.settings.LANGFUSE_ENABLED:
             return
         try:
-            self._client.score(
+            self._client.create_score(
                 trace_id=trace_id,
                 name=name,
                 value=value,

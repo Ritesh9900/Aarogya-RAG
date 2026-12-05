@@ -31,7 +31,7 @@ def test_tracer_disabled_and_sdk_failure_are_fail_safe() -> None:
         assert trace is None
 
     broken_client = MagicMock()
-    broken_client.trace.side_effect = RuntimeError("Langfuse Cloud unreachable")
+    broken_client.start_as_current_observation.side_effect = RuntimeError("Langfuse unreachable")
     tracer = LangfuseTracer(
         settings=Settings(
             _env_file=None,
@@ -46,9 +46,14 @@ def test_tracer_disabled_and_sdk_failure_are_fail_safe() -> None:
 
 
 def test_langgraph_workflow_records_node_spans_and_scores_without_raw_io() -> None:
-    mock_trace = MagicMock()
+    mock_root_obs = MagicMock()
+    mock_root_cm = MagicMock()
+    mock_root_cm.__enter__.return_value = mock_root_obs
+    mock_child_span = MagicMock()
+
     mock_client = MagicMock()
-    mock_client.trace.return_value = mock_trace
+    mock_client.start_as_current_observation.return_value = mock_root_cm
+    mock_client.start_observation.return_value = mock_child_span
 
     settings = Settings(
         _env_file=None,
@@ -126,19 +131,19 @@ def test_langgraph_workflow_records_node_spans_and_scores_without_raw_io() -> No
         )
 
     assert result["is_verified"] is True
-    assert mock_trace.span.call_count >= 8
-    span_names = [call.kwargs["name"] for call in mock_trace.span.call_args_list]
+    assert mock_client.start_observation.call_count >= 8
+    span_names = [call.kwargs["name"] for call in mock_client.start_observation.call_args_list]
     assert "input_guard" in span_names
     assert "retriever" in span_names
     assert "verifier" in span_names
-    for call in mock_trace.span.call_args_list:
+    for call in mock_client.start_observation.call_args_list:
         meta = call.kwargs["metadata"]
         assert "sanitized_query" not in meta
         assert "final_response" not in meta
         assert meta["prompt_version"] == "v1.0.0"
 
     tracer.log_eval_score(trace_id="req-trace-1", name="faithfulness", value=0.95)
-    mock_client.score.assert_called_once_with(
+    mock_client.create_score.assert_called_once_with(
         trace_id="req-trace-1",
         name="faithfulness",
         value=0.95,
