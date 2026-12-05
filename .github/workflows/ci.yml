@@ -4,10 +4,16 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches:
+      - "feature/**"
+      - "fix/**"
+
+permissions:
+  contents: read
 
 jobs:
-  lint-and-unit-tests:
+  backend-ci:
+    name: Backend Lint, Tests, Coverage & Security
     runs-on: ubuntu-latest
 
     steps:
@@ -16,12 +22,54 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
 
-      - name: Set up Python and install dependencies
+      - name: Install dependencies
         run: uv sync --extra dev
 
-      - name: Run Ruff lint check
-        run: uv run ruff check .
+      - name: Ruff lint check
+        run: uv run ruff check app frontend tests evaluation
 
-      - name: Run unit tests (mocked OpenAI)
-        run: uv run pytest tests/unit
+      - name: Ruff format check
+        run: uv run ruff format --check app frontend tests
+
+      - name: Run backend unit, safety, integration & regression tests
+        run: uv run pytest tests --cov=app --cov-report=xml:coverage.xml --cov-report=term-missing
+
+      - name: Run Bandit SAST scan
+        run: uv run bandit -r app frontend -x frontend/.venv,.venv -ll -f json -o bandit-report.json
+
+      - name: Run pip-audit dependency vulnerability check
+        run: uv run pip-audit --format json --output pip-audit-report.json
+
+      - name: Upload coverage and security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-ci-reports
+          path: |
+            coverage.xml
+            bandit-report.json
+            pip-audit-report.json
+
+  frontend-ci:
+    name: Chainlit Frontend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Create isolated frontend environment and install pinned deps
+        run: |
+          uv venv frontend/.venv
+          uv pip install --python frontend/.venv/bin/python -r frontend/requirements.txt pytest
+
+      - name: Run Chainlit frontend unit tests
+        run: frontend/.venv/bin/pytest frontend/tests -v

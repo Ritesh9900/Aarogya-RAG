@@ -20,7 +20,10 @@ def make_query_processor_node(processor: QueryProcessor, settings: Settings):
             processed = processor.process(sanitized)
             new_calls = llm_calls + (1 if processed.used_llm else 0)
             new_tokens = tokens_used + processed.tokens_used
-            if new_calls > settings.MAX_LLM_CALLS_PER_REQUEST or new_tokens > settings.MAX_TOKENS_PER_REQUEST:
+            if (
+                new_calls > settings.MAX_LLM_CALLS_PER_REQUEST
+                or new_tokens > settings.MAX_TOKENS_PER_REQUEST
+            ):
                 return {"error": "request_budget_exceeded"}
             preferred = state.get("preferred_language", "auto")
             response_lang = (

@@ -83,7 +83,9 @@ class AarogyaAPIClient:
         try:
             resp = await self._client.post("/api/v1/query", json=payload.model_dump())
         except httpx.TimeoutException as exc:
-            raise BackendTimeoutError("The request timed out while waiting for the backend.") from exc
+            raise BackendTimeoutError(
+                "The request timed out while waiting for the backend."
+            ) from exc
         except httpx.RequestError as exc:
             raise BackendUnavailableError("Unable to connect to the Aarogya-RAG backend.") from exc
 

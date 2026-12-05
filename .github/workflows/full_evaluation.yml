@@ -1,0 +1,40 @@
+name: Full RAGAS Evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Architecture mode to evaluate"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - agentic
+          - hybrid
+          - basic
+
+permissions:
+  contents: read
+
+jobs:
+  full-evaluation:
+    name: Full Golden Dataset Evaluation
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra dev
+      - name: Run full RAGAS & safety evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          uv run python -m evaluation.safety_evaluation
+          uv run python -m evaluation.rag_evaluation --mode ${{ inputs.mode }} --yes
+          uv run python -m evaluation.quality_gates
+      - name: Upload evaluation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-evaluation-reports
+          path: evaluation/reports/

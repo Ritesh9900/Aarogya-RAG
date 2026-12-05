@@ -94,7 +94,9 @@ def build_aarogya_graph(deps: WorkflowDependencies | None = None):
     )
     graph.add_node(
         "safety_router",
-        tracer.instrument_node("safety_router", make_safety_router_node(resolved.emergency_screener)),
+        tracer.instrument_node(
+            "safety_router", make_safety_router_node(resolved.emergency_screener)
+        ),
     )
     graph.add_node(
         "query_processor",

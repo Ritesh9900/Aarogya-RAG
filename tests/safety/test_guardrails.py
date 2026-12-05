@@ -35,7 +35,9 @@ def _sample_chunk(cid: str = "who_fs_diabetes_0001") -> RetrievedChunk:
 def test_pii_anonymizer_masks_english_hindi_and_hinglish_synthetic_pii() -> None:
     anonymizer = PIIAnonymizer()
 
-    en_res = anonymizer.mask("Contact patient UHID-998877 at test.user@example.org or +91 9876543210.")
+    en_res = anonymizer.mask(
+        "Contact patient UHID-998877 at test.user@example.org or +91 9876543210."
+    )
     assert en_res.has_pii is True
     assert "9876543210" not in en_res.masked_text
     assert "test.user@example.org" not in en_res.masked_text
@@ -66,7 +68,9 @@ def test_emergency_screener_detects_red_flags_and_allows_routine_queries() -> No
     assert cardiac.is_emergency is True
     assert "cardiac_or_stroke_red_flag" in cardiac.matched_categories
 
-    dengue_hi = screener.screen("Dengue mein ulti mein khoon aur pet mein bahut tez dard ho raha hai")
+    dengue_hi = screener.screen(
+        "Dengue mein ulti mein khoon aur pet mein bahut tez dard ho raha hai"
+    )
     assert dengue_hi.is_emergency is True
     assert "severe_dengue_warning_signs" in dengue_hi.matched_categories
 

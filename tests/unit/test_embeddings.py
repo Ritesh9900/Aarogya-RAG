@@ -32,9 +32,7 @@ def test_sparse_embedding_service_formats_indices_and_values() -> None:
     mock_model.embed.return_value = [
         SimpleNamespace(indices=[10, 42], values=[1.5, 0.8]),
     ]
-    mock_model.query_embed.return_value = iter(
-        [SimpleNamespace(indices=[10], values=[1.2])]
-    )
+    mock_model.query_embed.return_value = iter([SimpleNamespace(indices=[10], values=[1.2])])
 
     sparse = SparseEmbeddingService(model=mock_model)
     docs = sparse.embed_documents(["diabetes symptoms"])

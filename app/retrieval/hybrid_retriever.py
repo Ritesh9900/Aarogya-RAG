@@ -93,10 +93,7 @@ def reciprocal_rank_fusion(
                 by_key[key] = chunk
 
     ordered_keys = sorted(scores.keys(), key=lambda x: scores[x], reverse=True)[:top_n]
-    return [
-        by_key[key].model_copy(update={"score": round(scores[key], 6)})
-        for key in ordered_keys
-    ]
+    return [by_key[key].model_copy(update={"score": round(scores[key], 6)}) for key in ordered_keys]
 
 
 class HybridRetriever:

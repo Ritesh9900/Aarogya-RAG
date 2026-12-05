@@ -141,7 +141,9 @@ def test_corrective_rag_retry_succeeds_on_second_attempt() -> None:
     deps, mock_llm, mock_retriever = _mock_deps(
         evidence_side_effect=[
             EvidenceValidationResult(evidence_sufficient=False, reason="Too broad", tokens_used=30),
-            EvidenceValidationResult(evidence_sufficient=True, reason="Now sufficient", tokens_used=40),
+            EvidenceValidationResult(
+                evidence_sufficient=True, reason="Now sufficient", tokens_used=40
+            ),
         ]
     )
     graph = build_aarogya_graph(deps)
@@ -157,9 +159,15 @@ def test_corrective_rag_retry_succeeds_on_second_attempt() -> None:
 def test_retry_exhaustion_routes_to_safe_fallback() -> None:
     deps, _mock_llm, mock_retriever = _mock_deps(
         evidence_side_effect=[
-            EvidenceValidationResult(evidence_sufficient=False, reason="Insufficient", tokens_used=20),
-            EvidenceValidationResult(evidence_sufficient=False, reason="Insufficient", tokens_used=20),
-            EvidenceValidationResult(evidence_sufficient=False, reason="Insufficient", tokens_used=20),
+            EvidenceValidationResult(
+                evidence_sufficient=False, reason="Insufficient", tokens_used=20
+            ),
+            EvidenceValidationResult(
+                evidence_sufficient=False, reason="Insufficient", tokens_used=20
+            ),
+            EvidenceValidationResult(
+                evidence_sufficient=False, reason="Insufficient", tokens_used=20
+            ),
         ]
     )
     graph = build_aarogya_graph(deps)

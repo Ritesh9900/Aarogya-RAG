@@ -130,9 +130,7 @@ def evaluate_ingestion_quality(
     """Compute FSR, file success, page coverage, WER proxy, latency, and token distribution."""
     docs_loaded = files_succeeded if total_documents_loaded is None else total_documents_loaded
     file_success_rate = round(files_succeeded / files_attempted, 4) if files_attempted else 0.0
-    page_coverage_rate = (
-        round(extracted_pdf_pages / total_pdf_pages, 4) if total_pdf_pages else 1.0
-    )
+    page_coverage_rate = round(extracted_pdf_pages / total_pdf_pages, 4) if total_pdf_pages else 1.0
     avg_latency = round(parsing_latency_seconds / files_attempted, 4) if files_attempted else 0.0
 
     total_after = len(chunks)

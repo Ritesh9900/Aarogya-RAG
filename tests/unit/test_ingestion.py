@@ -16,10 +16,7 @@ from app.ingestion.quality import compute_word_error_rate, evaluate_ingestion_qu
 
 
 def test_clean_text_fixes_hyphens_soft_wraps_and_page_numbers() -> None:
-    raw = (
-        "Hyper-\ntension is a chronic\ncondition in adults.\n"
-        "Page 2 of 10\n\n\nFollow guidelines."
-    )
+    raw = "Hyper-\ntension is a chronic\ncondition in adults.\nPage 2 of 10\n\n\nFollow guidelines."
     cleaned = clean_text(raw)
     assert "Hypertension is a chronic condition in adults." in cleaned
     assert "Page 2 of 10" not in cleaned
@@ -172,8 +169,16 @@ def test_quality_report_computes_fsr_and_completeness() -> None:
 
 
 def test_compute_word_error_rate() -> None:
-    assert compute_word_error_rate("diabetes symptoms include thirst", "diabetes symptoms include thirst") == 0.0
-    assert compute_word_error_rate("diabetes symptoms include thirst", "diabetes signs include thirst") == 0.25
+    assert (
+        compute_word_error_rate(
+            "diabetes symptoms include thirst", "diabetes symptoms include thirst"
+        )
+        == 0.0
+    )
+    assert (
+        compute_word_error_rate("diabetes symptoms include thirst", "diabetes signs include thirst")
+        == 0.25
+    )
 
 
 def test_run_ingestion_pipeline_exports_jsonl_and_report(tmp_path: Path) -> None:

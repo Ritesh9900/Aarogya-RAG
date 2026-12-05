@@ -106,7 +106,9 @@ class LangfuseTracer:
                 _active_root_var.reset(token)
             if root_obs is not None:
                 try:
-                    root_obs.update(metadata={"total_latency_ms": total_ms, "request_id": request_id})
+                    root_obs.update(
+                        metadata={"total_latency_ms": total_ms, "request_id": request_id}
+                    )
                 except Exception as exc:  # noqa: BLE001
                     logger.warning("Langfuse root update failed: %s", exc)
             if root_cm is not None:
@@ -139,7 +141,9 @@ class LangfuseTracer:
                         "language": result.get("language") or state.get("language"),
                         "intent": result.get("intent") or state.get("intent"),
                         "retry_count": result.get("retry_count", state.get("retry_count", 0)),
-                        "is_emergency": result.get("is_emergency", state.get("is_emergency", False)),
+                        "is_emergency": result.get(
+                            "is_emergency", state.get("is_emergency", False)
+                        ),
                         "is_blocked": result.get("is_blocked", state.get("is_blocked", False)),
                         "is_verified": result.get("is_verified", state.get("is_verified", False)),
                         "tokens_used": result.get("tokens_used", state.get("tokens_used", 0)),

@@ -18,7 +18,10 @@ def make_evidence_grader_node(validator: EvidenceValidator, settings: Settings):
 
         llm_calls = int(state.get("llm_calls", 0))
         tokens_used = int(state.get("tokens_used", 0))
-        if llm_calls >= settings.MAX_LLM_CALLS_PER_REQUEST or tokens_used >= settings.MAX_TOKENS_PER_REQUEST:
+        if (
+            llm_calls >= settings.MAX_LLM_CALLS_PER_REQUEST
+            or tokens_used >= settings.MAX_TOKENS_PER_REQUEST
+        ):
             return {"evidence_sufficient": False, "error": "request_budget_exceeded"}
 
         query = state.get("normalized_query") or state.get("sanitized_query", "")

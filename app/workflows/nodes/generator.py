@@ -21,7 +21,10 @@ def make_generator_node(llm_service: LLMService, settings: Settings):
         llm_calls = int(state.get("llm_calls", 0))
         tokens_used = int(state.get("tokens_used", 0))
 
-        if llm_calls >= settings.MAX_LLM_CALLS_PER_REQUEST or tokens_used >= settings.MAX_TOKENS_PER_REQUEST:
+        if (
+            llm_calls >= settings.MAX_LLM_CALLS_PER_REQUEST
+            or tokens_used >= settings.MAX_TOKENS_PER_REQUEST
+        ):
             return {"error": "request_budget_exceeded"}
 
         context_str, budgeted_docs = build_context_within_budget(

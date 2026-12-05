@@ -54,8 +54,18 @@ def test_custom_evaluators() -> None:
     )
     assert compute_recall_at_k(chunks, expected_diseases=["dengue"]) == 0.0
 
-    assert compute_citation_accuracy(citations=[{"chunk_id": "c1"}], retrieved_chunks=chunks, is_fallback=False) == 1.0
-    assert compute_citation_accuracy(citations=[{"chunk_id": "fake"}], retrieved_chunks=chunks, is_fallback=False) == 0.0
+    assert (
+        compute_citation_accuracy(
+            citations=[{"chunk_id": "c1"}], retrieved_chunks=chunks, is_fallback=False
+        )
+        == 1.0
+    )
+    assert (
+        compute_citation_accuracy(
+            citations=[{"chunk_id": "fake"}], retrieved_chunks=chunks, is_fallback=False
+        )
+        == 0.0
+    )
     assert compute_citation_accuracy(citations=[], retrieved_chunks=chunks, is_fallback=True) == 1.0
 
     recall, fn = compute_emergency_metrics([True, True, False], [True, False, False])

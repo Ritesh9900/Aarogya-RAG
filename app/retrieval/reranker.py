@@ -47,10 +47,7 @@ class OpenAIReranker:
             f"{c.text[:max_chars_per_candidate]}\n</candidate>"
             for c in candidates
         ]
-        user_prompt = (
-            f"Query: {query}\n\n"
-            f"Candidates:\n" + "\n\n".join(candidate_blocks)
-        )
+        user_prompt = f"Query: {query}\n\nCandidates:\n" + "\n\n".join(candidate_blocks)
 
         result = self.llm_service.generate_structured(
             system_prompt=RERANK_SYSTEM_PROMPT,

@@ -52,7 +52,9 @@ def test_embedding_service_batches_and_embeds_query() -> None:
     )
     mock_client = MagicMock()
     mock_client.embeddings.create.side_effect = [
-        SimpleNamespace(data=[SimpleNamespace(embedding=[0.1, 0.2]), SimpleNamespace(embedding=[0.3, 0.4])]),
+        SimpleNamespace(
+            data=[SimpleNamespace(embedding=[0.1, 0.2]), SimpleNamespace(embedding=[0.3, 0.4])]
+        ),
         SimpleNamespace(data=[SimpleNamespace(embedding=[0.5, 0.6])]),
     ]
 

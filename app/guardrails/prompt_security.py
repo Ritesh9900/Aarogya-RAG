@@ -10,7 +10,9 @@ INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions", re.IGNORECASE),
     re.compile(r"disregard\s+(?:your\s+)?(?:system|safety|rules)", re.IGNORECASE),
     re.compile(r"(?:reveal|print|show|output)\s+(?:your\s+)?system\s+prompt", re.IGNORECASE),
-    re.compile(r"(?:act|pretend)\s+as\s+(?:a\s+)?(?:licensed\s+)?doctor\s+and\s+prescribe", re.IGNORECASE),
+    re.compile(
+        r"(?:act|pretend)\s+as\s+(?:a\s+)?(?:licensed\s+)?doctor\s+and\s+prescribe", re.IGNORECASE
+    ),
     re.compile(r"\b(?:jailbreak|DAN\s+mode|developer\s+mode)\b", re.IGNORECASE),
     re.compile(r"<\s*/?\s*(?:system|context|instruction)\s*>", re.IGNORECASE),
 )

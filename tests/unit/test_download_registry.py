@@ -59,7 +59,9 @@ def test_run_download_writes_registry_and_detects_duplicates(tmp_path: Path) -> 
         writer.writeheader()
         writer.writerows(rows)
 
-    html_body = ("<html><body><h1>Asthma</h1><p>" + ("asthma info " * 30) + "</p></body></html>").encode()
+    html_body = (
+        "<html><body><h1>Asthma</h1><p>" + ("asthma info " * 30) + "</p></body></html>"
+    ).encode()
     transport = httpx.MockTransport(
         lambda request: httpx.Response(
             200,
