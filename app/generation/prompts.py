@@ -68,3 +68,29 @@ def build_context_within_budget(
         used_tokens += block_tokens
 
     return "\n\n".join(included_blocks), included_chunks
+
+
+LANGUAGE_INSTRUCTIONS = {
+    "en": "Respond in clear, plain English.",
+    "hi": "Respond in clear Hindi using Devanagari script, keeping standard medical terms understandable.",
+    "hinglish": (
+        "Respond in natural Hinglish (Romanized Hindi mixed with simple English medical terms), "
+        "matching the user's conversational style."
+    ),
+}
+
+
+def build_multilingual_user_prompt(
+    *,
+    original_query: str,
+    context_str: str,
+    response_language: str = "en",
+) -> str:
+    """Build user prompt instructing the model to answer in response_language with citations."""
+    lang_hint = LANGUAGE_INSTRUCTIONS.get(response_language, LANGUAGE_INSTRUCTIONS["en"])
+    return (
+        f"<context>\n{context_str}\n</context>\n\n"
+        f"Response Language Instruction: {lang_hint}\n"
+        f"Retain exact `cited_chunk_ids` from <context>.\n\n"
+        f"User Question: {original_query}"
+    )

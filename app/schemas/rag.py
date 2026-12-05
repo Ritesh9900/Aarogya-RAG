@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
+
+LanguageCode = Literal["en", "hi", "hinglish"]
 
 
 class RetrievedChunk(BaseModel):
@@ -62,10 +66,43 @@ class Citation(BaseModel):
     source_url: str
 
 
+class QueryNormalizationOutput(BaseModel):
+    """Structured output from OpenAI for language classification and English normalization."""
+
+    original_language: LanguageCode
+    normalized_query: str = Field(
+        description=(
+            "Clean English clinical search query preserving medical terms, numbers, "
+            "units, and negation."
+        )
+    )
+    response_language: LanguageCode
+    intent: str = Field(
+        description=(
+            "Clinical intent such as symptom_inquiry, management_guidance, "
+            "diagnosis_screening, prevention, medication_info, or general_info."
+        )
+    )
+
+
+class ProcessedQuery(BaseModel):
+    """Processed query metadata returned by QueryProcessor."""
+
+    original_query: str
+    original_language: LanguageCode
+    normalized_query: str
+    response_language: LanguageCode
+    intent: str
+    used_llm: bool = False
+    tokens_used: int = 0
+
+
 class RAGResponse(BaseModel):
-    """Final response returned by the baseline RAG pipeline."""
+    """Final response returned by the baseline/advanced RAG pipeline."""
 
     query: str
+    normalized_query: str = ""
+    response_language: LanguageCode = "en"
     answer: str
     citations: list[Citation] = Field(default_factory=list)
     evidence_sufficient: bool

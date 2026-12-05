@@ -1,0 +1,44 @@
+[
+  {
+    "id": "m01",
+    "disease": "diabetes",
+    "en": "What are the common symptoms of diabetes?",
+    "hi": "मधुमेह के सामान्य लक्षण क्या हैं?",
+    "hinglish": "Diabetes ke common symptoms kya hain?"
+  },
+  {
+    "id": "m02",
+    "disease": "hypertension",
+    "en": "What blood pressure reading defines hypertension in adults?",
+    "hi": "वयस्कों में उच्च रक्तचाप किस बीपी रीडिंग पर माना जाता है?",
+    "hinglish": "Adults mein high BP ya hypertension kitni reading par hota hai?"
+  },
+  {
+    "id": "m03",
+    "disease": "dengue",
+    "en": "What are the warning signs of severe dengue?",
+    "hi": "गंभीर डेंगू के चेतावनी संकेत क्या हैं?",
+    "hinglish": "Severe dengue ke warning signs kya hote hain?"
+  },
+  {
+    "id": "m04",
+    "disease": "tb",
+    "en": "What are the symptoms of pulmonary tuberculosis?",
+    "hi": "फेफड़ों की टीबी के लक्षण क्या हैं?",
+    "hinglish": "Pulmonary TB ke lakshan kya hain?"
+  },
+  {
+    "id": "m05",
+    "disease": "asthma",
+    "en": "What triggers asthma attacks and how can they be managed?",
+    "hi": "अस्थमा के दौरे किन कारणों से होते हैं और इन्हें कैसे नियंत्रित करें?",
+    "hinglish": "Asthma attack ke triggers kya hain aur control kaise karein?"
+  },
+  {
+    "id": "m06",
+    "disease": "anaemia",
+    "en": "What are the common causes and symptoms of anaemia?",
+    "hi": "एनीमिया के मुख्य कारण और लक्षण क्या हैं?",
+    "hinglish": "Anaemia hone ke mukhya karan aur symptoms kya hain?"
+  }
+]
