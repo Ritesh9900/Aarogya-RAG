@@ -12,6 +12,7 @@ from app.guardrails.emergency_screening import EmergencyScreener
 from app.guardrails.evidence_validator import EvidenceValidator
 from app.guardrails.output_validator import OutputValidator
 from app.guardrails.prompt_security import PromptSecurityGuard
+from app.observability.langfuse_client import LangfuseTracer
 from app.retrieval.hybrid_retriever import HybridRetriever
 from app.retrieval.query_processor import QueryProcessor
 from app.retrieval.reranker import OpenAIReranker
@@ -44,6 +45,7 @@ class WorkflowDependencies:
     reranker: OpenAIReranker | None = None
     evidence_validator: EvidenceValidator | None = None
     output_validator: OutputValidator | None = None
+    tracer: LangfuseTracer | None = None
 
     def resolve(self) -> WorkflowDependencies:
         llm = self.llm_service or LLMService(settings=self.settings)
@@ -62,6 +64,7 @@ class WorkflowDependencies:
             or EvidenceValidator(settings=self.settings, llm_service=llm),
             output_validator=self.output_validator
             or OutputValidator(pii_detector=anonymizer.detector),
+            tracer=self.tracer or LangfuseTracer(settings=self.settings),
         )
 
 
@@ -78,19 +81,54 @@ def build_aarogya_graph(deps: WorkflowDependencies | None = None):
     assert resolved.reranker is not None
     assert resolved.evidence_validator is not None
     assert resolved.output_validator is not None
+    assert resolved.tracer is not None
+    tracer = resolved.tracer
 
     graph = StateGraph(GraphState)
 
-    graph.add_node("input_guard", make_input_guard_node(resolved.anonymizer, resolved.security_guard))
-    graph.add_node("safety_router", make_safety_router_node(resolved.emergency_screener))
-    graph.add_node("query_processor", make_query_processor_node(resolved.query_processor, settings))
-    graph.add_node("retriever", make_retriever_node(resolved.hybrid_retriever))
-    graph.add_node("reranker", make_reranker_node(resolved.reranker, settings))
-    graph.add_node("evidence_grader", make_evidence_grader_node(resolved.evidence_validator, settings))
-    graph.add_node("query_rewriter", make_query_rewriter_node(resolved.llm_service))
-    graph.add_node("generator", make_generator_node(resolved.llm_service, settings))
-    graph.add_node("verifier", make_verifier_node(resolved.output_validator))
-    graph.add_node("fallback", fallback_node)
+    graph.add_node(
+        "input_guard",
+        tracer.instrument_node(
+            "input_guard", make_input_guard_node(resolved.anonymizer, resolved.security_guard)
+        ),
+    )
+    graph.add_node(
+        "safety_router",
+        tracer.instrument_node("safety_router", make_safety_router_node(resolved.emergency_screener)),
+    )
+    graph.add_node(
+        "query_processor",
+        tracer.instrument_node(
+            "query_processor", make_query_processor_node(resolved.query_processor, settings)
+        ),
+    )
+    graph.add_node(
+        "retriever",
+        tracer.instrument_node("retriever", make_retriever_node(resolved.hybrid_retriever)),
+    )
+    graph.add_node(
+        "reranker",
+        tracer.instrument_node("reranker", make_reranker_node(resolved.reranker, settings)),
+    )
+    graph.add_node(
+        "evidence_grader",
+        tracer.instrument_node(
+            "evidence_grader", make_evidence_grader_node(resolved.evidence_validator, settings)
+        ),
+    )
+    graph.add_node(
+        "query_rewriter",
+        tracer.instrument_node("query_rewriter", make_query_rewriter_node(resolved.llm_service)),
+    )
+    graph.add_node(
+        "generator",
+        tracer.instrument_node("generator", make_generator_node(resolved.llm_service, settings)),
+    )
+    graph.add_node(
+        "verifier",
+        tracer.instrument_node("verifier", make_verifier_node(resolved.output_validator)),
+    )
+    graph.add_node("fallback", tracer.instrument_node("fallback", fallback_node))
 
     graph.add_edge(START, "input_guard")
     graph.add_edge("input_guard", "safety_router")

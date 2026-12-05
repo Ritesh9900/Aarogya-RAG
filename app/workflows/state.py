@@ -8,6 +8,7 @@ from typing import Any, TypedDict
 class GraphState(TypedDict, total=False):
     """Shared state passed across Aarogya-RAG LangGraph nodes."""
 
+    request_id: str
     sanitized_query: str
     normalized_query: str
     language: str

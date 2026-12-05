@@ -8,7 +8,12 @@ from typing import Annotated, Any
 import anyio
 from fastapi import APIRouter, Depends, Request
 
-from app.api.dependencies import get_concurrency_semaphore, get_workflow_graph
+from app.api.dependencies import (
+    get_concurrency_semaphore,
+    get_tracer,
+    get_workflow_graph,
+)
+from app.observability.langfuse_client import LangfuseTracer
 from app.schemas.api import CitationOut, ErrorResponse, QueryRequest, QueryResponse
 
 router = APIRouter(prefix="/api/v1", tags=["Clinical Advisory"])
@@ -29,15 +34,17 @@ async def query_advisory(
     request: Request,
     graph: Annotated[Any, Depends(get_workflow_graph)],
     semaphore: Annotated[asyncio.Semaphore, Depends(get_concurrency_semaphore)],
+    tracer: Annotated[LangfuseTracer, Depends(get_tracer)],
 ) -> QueryResponse:
     """Run the safety-aware LangGraph workflow off the event loop under concurrency limits."""
     request_id = getattr(request.state, "request_id", "unknown")
 
+    def _run() -> dict[str, Any]:
+        with tracer.trace_workflow(request_id=request_id):
+            return graph.invoke({"request_id": request_id, "sanitized_query": payload.query})
+
     async with semaphore:
-        state = await anyio.to_thread.run_sync(
-            graph.invoke,
-            {"sanitized_query": payload.query},
-        )
+        state = await anyio.to_thread.run_sync(_run)
 
     citations = [CitationOut(**c) for c in state.get("citations", [])]
     is_verified = bool(state.get("is_verified", False))

@@ -15,6 +15,7 @@ from app.api.middleware import RequestContextMiddleware
 from app.api.routes_chat import router as chat_router
 from app.api.routes_health import router as health_router
 from app.config import Settings, get_settings
+from app.observability.langfuse_client import LangfuseTracer
 from app.retrieval.vector_store import QdrantVectorStore
 from app.workflows.graph import WorkflowDependencies, build_aarogya_graph
 
@@ -34,8 +35,10 @@ def create_app(
     async def lifespan(fastapi_app: FastAPI):
         logging.basicConfig(level=getattr(logging, cfg.LOG_LEVEL.upper(), logging.INFO))
         vector_store = vector_store_override or QdrantVectorStore(settings=cfg)
-        deps = WorkflowDependencies(settings=cfg)
+        tracer = LangfuseTracer(settings=cfg)
+        deps = WorkflowDependencies(settings=cfg, tracer=tracer)
         fastapi_app.state.vector_store = vector_store
+        fastapi_app.state.tracer = tracer
         fastapi_app.state.graph = graph_override or build_aarogya_graph(deps)
         fastapi_app.state.semaphore = asyncio.Semaphore(cfg.MAX_CONCURRENT_REQUESTS)
         logger.info("Aarogya-RAG FastAPI lifespan initialized.")

@@ -35,9 +35,12 @@ class Settings(BaseSettings):
     MAX_TOKENS_PER_REQUEST: int = 12000
 
     # Langfuse Cloud
+    LANGFUSE_ENABLED: bool = False
+    LANGFUSE_CAPTURE_RAW_IO: bool = False
     LANGFUSE_PUBLIC_KEY: str = ""
     LANGFUSE_SECRET_KEY: str = ""
     LANGFUSE_HOST: str = "https://cloud.langfuse.com"
+    PROMPT_VERSION: str = "v1.0.0"
 
     # App
     APP_ENV: str = "development"
