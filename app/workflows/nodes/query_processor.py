@@ -22,9 +22,13 @@ def make_query_processor_node(processor: QueryProcessor, settings: Settings):
             new_tokens = tokens_used + processed.tokens_used
             if new_calls > settings.MAX_LLM_CALLS_PER_REQUEST or new_tokens > settings.MAX_TOKENS_PER_REQUEST:
                 return {"error": "request_budget_exceeded"}
+            preferred = state.get("preferred_language", "auto")
+            response_lang = (
+                preferred if preferred in ("en", "hi", "hinglish") else processed.response_language
+            )
             return {
                 "normalized_query": processed.normalized_query,
-                "language": processed.response_language,
+                "language": response_lang,
                 "intent": processed.intent,
                 "llm_calls": new_calls,
                 "tokens_used": new_tokens,

@@ -12,6 +12,7 @@ It is an educational prototype, not a diagnosis, triage or prescribing tool.
 | Area | Choice |
 |---|---|
 | Language and API | Python, FastAPI, Pydantic |
+| Frontend UI | Chainlit, HTTPX (REST integration) |
 | LLM and embeddings | OpenAI (economical model, `text-embedding-3-small`) |
 | Orchestration | LangChain, LangGraph |
 | Retrieval | Qdrant, BM25, Reciprocal Rank Fusion, LLM reranking |

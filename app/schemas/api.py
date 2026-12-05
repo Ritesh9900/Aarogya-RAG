@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 EDUCATIONAL_DISCLAIMER = (
@@ -19,6 +21,10 @@ class QueryRequest(BaseModel):
         max_length=1500,
         description="Synthetic or user healthcare question in English, Hindi, or Hinglish.",
         examples=["Diabetes ke common symptoms kya hain?"],
+    )
+    language: Literal["auto", "en", "hi", "hinglish"] = Field(
+        default="auto",
+        description="Preferred response language ('auto' uses automatic detection).",
     )
 
 

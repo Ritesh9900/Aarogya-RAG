@@ -10,6 +10,7 @@ class GraphState(TypedDict, total=False):
 
     request_id: str
     sanitized_query: str
+    preferred_language: str
     normalized_query: str
     language: str
     intent: str

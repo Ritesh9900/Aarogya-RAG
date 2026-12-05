@@ -1,0 +1,17 @@
+/* Aarogya-RAG Healthcare Theme (Teal #0D9488 / Dark Teal #134E4A + Devanagari support) */
+:root {
+  --aarogya-primary: #0D9488;
+  --aarogya-secondary: #134E4A;
+}
+
+body {
+  font-family: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+}
+
+a {
+  color: var(--aarogya-primary);
+}
+
+a:hover {
+  color: var(--aarogya-secondary);
+}

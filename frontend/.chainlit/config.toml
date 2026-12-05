@@ -1,0 +1,48 @@
+[project]
+# Whether to enable telemetry (default: true). Disabled for privacy.
+enable_telemetry = false
+
+[features]
+# Show prompt playground
+prompt_playground = false
+
+# Process and display HTML in messages (disabled for XSS safety)
+unsafe_allow_html = false
+
+# Allow user to use speech-to-text
+[features.audio]
+enabled = false
+
+# Allow file uploads (disabled for healthcare privacy)
+[features.spontaneous_file_upload]
+enabled = false
+
+# MCP tools (disabled)
+[features.mcp]
+enabled = false
+
+[UI]
+# Name of the assistant
+name = "Aarogya-RAG"
+
+# Hide chain-of-thought / internal steps
+hide_cot = true
+
+# Custom CSS for teal healthcare theme and Devanagari font support
+custom_css = "/public/custom.css"
+
+# Default theme ("light" or "dark")
+default_theme = "light"
+
+[UI.theme.light.primary]
+main = "#0D9488"
+dark = "#134E4A"
+light = "#CCFBF1"
+
+[UI.theme.dark.primary]
+main = "#14B8A6"
+dark = "#0F766E"
+light = "#134E4A"
+
+[meta]
+generated_by = "2.12.0"

@@ -41,7 +41,13 @@ async def query_advisory(
 
     def _run() -> dict[str, Any]:
         with tracer.trace_workflow(request_id=request_id):
-            return graph.invoke({"request_id": request_id, "sanitized_query": payload.query})
+            return graph.invoke(
+                {
+                    "request_id": request_id,
+                    "sanitized_query": payload.query,
+                    "preferred_language": payload.language,
+                }
+            )
 
     async with semaphore:
         state = await anyio.to_thread.run_sync(_run)

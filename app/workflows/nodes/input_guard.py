@@ -19,10 +19,12 @@ def make_input_guard_node(
         mask_res = anonymizer.mask(raw_or_sanitized)
         sec_res = security_guard.validate(mask_res.masked_text)
         detected_lang = detect_language_local(sec_res.sanitized_input)
+        preferred = state.get("preferred_language", "auto")
+        response_lang = preferred if preferred in ("en", "hi", "hinglish") else detected_lang
 
         return {
             "sanitized_query": sec_res.sanitized_input,
-            "language": detected_lang,
+            "language": response_lang,
             "is_blocked": not sec_res.is_safe,
             "blocked_reason": sec_res.blocked_reason,
             "retry_count": int(state.get("retry_count", 0)),
