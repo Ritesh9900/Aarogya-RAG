@@ -27,7 +27,9 @@ class Settings(BaseSettings):
 
     # Retrieval & Agentic Loop
     RETRIEVAL_TOP_K: int = 20
+    FUSION_TOP_K: int = 10
     RERANK_TOP_K: int = 5
+    CONTEXT_TOKEN_BUDGET: int = 2500
     MAX_RETRIEVAL_RETRIES: int = 2
 
     # Langfuse Cloud

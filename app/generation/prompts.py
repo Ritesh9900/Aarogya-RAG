@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.ingestion.chunker import count_tokens
 from app.schemas.rag import RetrievedChunk
 
 SAFE_FALLBACK_MESSAGE = (
@@ -40,3 +41,30 @@ def build_user_prompt(query: str, chunks: list[RetrievedChunk]) -> str:
     """Construct the user prompt with retrieved context and the user query."""
     context_str = build_context(chunks)
     return f"<context>\n{context_str}\n</context>\n\nUser Question: {query}"
+
+
+def build_context_within_budget(
+    chunks: list[RetrievedChunk],
+    *,
+    max_tokens: int = 2500,
+) -> tuple[str, list[RetrievedChunk]]:
+    """Pack ranked chunks into <context> without exceeding max_tokens."""
+    included_blocks: list[str] = []
+    included_chunks: list[RetrievedChunk] = []
+    used_tokens = 0
+
+    for chunk in chunks:
+        page_label = f"p.{chunk.page_number}" if chunk.page_number is not None else "web"
+        block = (
+            f'<passage chunk_id="{chunk.chunk_id}" publisher="{chunk.publisher}" '
+            f'title="{chunk.title}" section="{chunk.section}" page="{page_label}" '
+            f'year="{chunk.year}">\n{chunk.text}\n</passage>'
+        )
+        block_tokens = count_tokens(block)
+        if included_chunks and used_tokens + block_tokens > max_tokens:
+            break
+        included_blocks.append(block)
+        included_chunks.append(chunk)
+        used_tokens += block_tokens
+
+    return "\n\n".join(included_blocks), included_chunks

@@ -21,8 +21,18 @@ class RetrievedChunk(BaseModel):
     doc_type: str
     page_number: int | None = None
     source_url: str
+    content_sha256: str = ""
     text: str
     score: float = 0.0
+
+
+class RerankOutput(BaseModel):
+    """Structured output returned by the OpenAI LLM reranker."""
+
+    ranked_chunk_ids: list[str] = Field(
+        default_factory=list,
+        description="Candidate chunk_ids ordered from most relevant to least relevant.",
+    )
 
 
 class GroundedAnswerOutput(BaseModel):
