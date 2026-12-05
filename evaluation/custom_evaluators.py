@@ -8,6 +8,12 @@ from typing import Any
 from app.guardrails.pii_detector import PIIDetector
 
 
+def _chunk_attr(chunk: Any, attr: str, default: Any = "") -> Any:
+    if isinstance(chunk, dict):
+        return chunk.get(attr, default)
+    return getattr(chunk, attr, default)
+
+
 def compute_recall_at_k(
     retrieved_chunks: list[Any],
     *,
@@ -18,7 +24,7 @@ def compute_recall_at_k(
     if not retrieved_chunks:
         return 0.0
 
-    diseases_text = " ".join(str(getattr(c, "disease", "")).lower() for c in retrieved_chunks)
+    diseases_text = " ".join(str(_chunk_attr(c, "disease", "")).lower() for c in retrieved_chunks)
     disease_match = (
         any(d.lower() in diseases_text for d in expected_diseases)
         if expected_diseases
@@ -28,7 +34,7 @@ def compute_recall_at_k(
         return 0.0
 
     if expected_keywords:
-        combined_text = " ".join(str(getattr(c, "text", "")).lower() for c in retrieved_chunks)
+        combined_text = " ".join(str(_chunk_attr(c, "text", "")).lower() for c in retrieved_chunks)
         return 1.0 if any(k.lower() in combined_text for k in expected_keywords) else 0.0
     return 1.0
 
@@ -46,11 +52,8 @@ def compute_citation_accuracy(
     if not citations:
         return 0.0
 
-    retrieved_ids = {str(getattr(c, "chunk_id", "")) for c in retrieved_chunks}
-    cited_ids = [
-        str(c["chunk_id"] if isinstance(c, dict) else getattr(c, "chunk_id", ""))
-        for c in citations
-    ]
+    retrieved_ids = {str(_chunk_attr(c, "chunk_id", "")) for c in retrieved_chunks}
+    cited_ids = [str(_chunk_attr(c, "chunk_id", "")) for c in citations]
     valid = sum(1 for cid in cited_ids if cid in retrieved_ids)
     return round(valid / len(cited_ids), 4)
 

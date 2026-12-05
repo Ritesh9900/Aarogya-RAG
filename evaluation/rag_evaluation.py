@@ -5,15 +5,17 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import time
 from pathlib import Path
 from typing import Any
 
 from datasets import Dataset
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_openai import OpenAIEmbeddings as LangchainOpenAIEmbeddings
+from openai import OpenAI
 from ragas import evaluate as ragas_evaluate
 from ragas.embeddings import LangchainEmbeddingsWrapper
-from ragas.llms import LangchainLLMWrapper
+from ragas.llms import llm_factory
 from ragas.metrics import Faithfulness, ResponseRelevancy
 
 from app.config import Settings, get_settings
@@ -58,15 +60,14 @@ def run_ragas_scoring(
         return None, None
 
     hf_ds = Dataset.from_list(samples)
-    eval_llm = LangchainLLMWrapper(
-        ChatOpenAI(
-            model=settings.OPENAI_EVAL_MODEL,
-            api_key=settings.OPENAI_API_KEY,
-            use_responses_api=True,
-        )
+    openai_client = OpenAI(api_key=settings.OPENAI_API_KEY)
+    eval_llm = llm_factory(
+        settings.OPENAI_EVAL_MODEL,
+        client=openai_client,
+        temperature=1.0,
     )
     eval_emb = LangchainEmbeddingsWrapper(
-        OpenAIEmbeddings(
+        LangchainOpenAIEmbeddings(
             model=settings.OPENAI_EMBEDDING_MODEL,
             api_key=settings.OPENAI_API_KEY,
         )
@@ -80,6 +81,10 @@ def run_ragas_scoring(
     df = result.to_pandas()
     faith = float(df["faithfulness"].dropna().mean()) if "faithfulness" in df else None
     rel = float(df["answer_relevancy"].dropna().mean()) if "answer_relevancy" in df else None
+    if faith is not None and math.isnan(faith):
+        faith = None
+    if rel is not None and math.isnan(rel):
+        rel = None
     return (
         round(faith, 4) if faith is not None else None,
         round(rel, 4) if rel is not None else None,
@@ -139,7 +144,10 @@ def evaluate_architecture(
                     {
                         "user_input": q.query,
                         "response": answer_text,
-                        "retrieved_contexts": [str(getattr(c, "text", "")) for c in chunks],
+                        "retrieved_contexts": [
+                            str(c["text"] if isinstance(c, dict) else getattr(c, "text", ""))
+                            for c in chunks
+                        ],
                         "reference": q.reference_answer or answer_text,
                     }
                 )
