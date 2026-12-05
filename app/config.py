@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     # App
     APP_ENV: str = "development"
     LOG_LEVEL: str = "INFO"
+    MAX_REQUEST_BYTES: int = 16384
+    MAX_CONCURRENT_REQUESTS: int = 10
 
 
 @lru_cache
