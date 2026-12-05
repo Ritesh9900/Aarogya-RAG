@@ -1,0 +1,7 @@
+# Production override: keep Qdrant and FastAPI internal-only; expose only Chainlit on localhost:8500.
+services:
+  qdrant:
+    ports: !reset []
+
+  backend:
+    ports: !reset []
